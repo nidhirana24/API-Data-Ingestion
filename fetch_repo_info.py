@@ -11,12 +11,28 @@ def fetch_repo_info(owner,repo):
     #setup headers for authentication
     headers={"Authorization":f"token {token}"}
 
-    #make the GET request
-    response=requests.get(url,headers=headers)
+    #make the GET request that handles connection error using try-except block
+    try:
+        response= requests.get(url,headers=headers)
+    except requests.exceptions.ConnectionError:
+        print("Connection error. Please check your internet connection.")
+        return
 
-    #handle errors
-    if response.status_code !=200:
+    #handle http status codes
+    if response.status_code==404:
+        print(f"Repository '{owner}/{repo}' not found. Check the spelling or if it exists.")
+        return
+    elif response.status_code==403:
+        print("Access forbidden or rate limit reached.")
+        limit=response.headers.get("X-RateLimit-Limit","Unknown")
+        remaining=response.headers.get("X-RateLimit-Remaining","Unknown")
+        reset=response.headers.get("X-RateLimit-Reset","Unknown")
+        print(f"Limit: {limit}, Remaining: {remaining}, Resets at: {reset}")
+        return
+    elif response.status_code !=200:
         print(f"Error fetching repo: {response.status_code}-{response.text}")
+        return
+
 
     #Parse JSON data
     data=response.json()
