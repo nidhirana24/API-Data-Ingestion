@@ -68,6 +68,14 @@ def fetch_issues_with_comments(owner, repo):
                 print(f"Error fetching comments for {issue_data['number']} issue. Check your internet connection.")
         issues_with_comments.append(issue_data)
 
+    #Save structured data to a JSON file 
+    import json
+
+    with open(f"{repo}_issues_data.json","w",encoding="utf-8") as f:
+        json.dump(issues_with_comments,f,indent=2,ensure_ascii=False)
+
+    print(f"\n Data exported to {repo}_issues_data.json")
+
     #Print summary
     print("\n Final Data summary:\n")
     for issue in issues_with_comments:
